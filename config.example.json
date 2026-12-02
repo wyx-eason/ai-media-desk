@@ -1,0 +1,10 @@
+{
+  "whisper_model": "base",
+  "hf_endpoint": "https://hf-mirror.com",
+  "node_exe": "",
+  "ffmpeg_exe": "",
+  "ffprobe_exe": "",
+  "jianying_drafts_dir": "",
+  "allow_c_drive_drafts": false,
+  "dashboard_port": 8765
+}

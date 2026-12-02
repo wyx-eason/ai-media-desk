@@ -1,0 +1,32 @@
+{
+  "title": "用 AI 工作台自动完成口播粗剪",
+  "badgeText": "💡 实用效率分享",
+  "videoSrc": "",
+  "fps": 30,
+  "durationInFrames": 300,
+  "cuts": [
+    {
+      "startFrame": 0,
+      "zoom": 1.0
+    },
+    {
+      "startFrame": 150,
+      "zoom": 1.08
+    }
+  ],
+  "captions": [
+    {
+      "text": "把口播视频放进草稿目录，一键自动切气口加字幕",
+      "startFrame": 15,
+      "endFrame": 140,
+      "highlight": "自动切气口"
+    },
+    {
+      "text": "支持 AI 导演审片纠错，直接渲染成片或导出剪辑工程",
+      "startFrame": 150,
+      "endFrame": 285,
+      "highlight": "直接渲染成片"
+    }
+  ],
+  "brolls": []
+}

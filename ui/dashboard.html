@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自媒体工作台 · Media Desk</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(30, 41, 59, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    button, select, input { font-family: inherit; font-size: 14px; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: var(--panel-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--primary); }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .flex-1 { flex: 1; min-width: 220px; }
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 980px) { .studio-layout { grid-template-columns: 1fr; } }
+    .md-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      max-height: 680px;
+      overflow-y: auto;
+      line-height: 1.75;
+    }
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .asset-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .asset-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+    .asset-caption {
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .idea-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .idea-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .pill-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .pill-missing { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .pill-optional { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .idea-title { font-size: 15px; font-weight: 700; }
+    .idea-meta { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 10px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 24px;
+    }
+    .modal img { max-width: 92vw; max-height: 90vh; border-radius: 12px; }
+    .info-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+    .info-primary { background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.35); color: #c7d2fe; }
+    .info-success { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.32); color: #a7f3d0; }
+    .info-warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.32); color: #fde68a; }
+    .doctor-list { display: flex; flex-direction: column; gap: 10px; }
+    .doctor-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">▶</div>
+      <div>
+        <h1>自媒体工作台 · Media Desk</h1>
+        <span>搭配任意 AI 助手对话改稿，在这里统一管理灵感、提词脚本、成片渲染与数据复盘</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="loadWorkspace(true)">⟳ 同步刷新</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">💡 灵感总数</div>
+        <div class="stat-value" id="stat-ideas">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🎬 已生成成稿</div>
+        <div class="stat-value" id="stat-drafts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📅 待发布排期</div>
+        <div class="stat-value" id="stat-schedule">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📊 已复盘作品 / 平均互动率</div>
+        <div class="stat-value" id="stat-metrics">0 / 0%</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('studio', this)">🎬 成稿与出片</button>
+      <button class="tab-btn" onclick="switchTab('ideas', this)">💡 灵感墙</button>
+      <button class="tab-btn" onclick="switchTab('schedule', this)">📅 发布排期</button>
+      <button class="tab-btn" onclick="switchTab('analytics', this)">📊 数据复盘</button>
+      <button class="tab-btn" onclick="switchTab('styles', this)">🎨 写作风格库</button>
+      <button class="tab-btn" onclick="switchTab('doctor', this)">🩺 环境体检与设置</button>
+    </div>
+
+    <!-- 1. 成稿与出片 -->
+    <div id="tab-studio" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span>选择成稿项目：</span>
+            <select id="draft-select" class="input" onchange="renderSelectedDraft()"></select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="copyTeleprompterText()">📋 复制纯口播词（提词器用）</button>
+            <button class="btn btn-ghost btn-sm" onclick="switchDraftDoc('script')">查看口播脚本</button>
+            <button class="btn btn-ghost btn-sm" onclick="switchDraftDoc('storyboard')">查看分镜表</button>
+          </div>
+        </div>
+
+        <div class="studio-layout">
+          <div>
+            <div id="draft-doc-box" class="md-box">加载中...</div>
+          </div>
+          <div>
+            <div class="card" style="background:var(--bg);margin-bottom:16px;padding:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                <span style="font-size:15px;font-weight:700;color:#a5b4fc;">🎬 选择视频出片方式</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="mode-btn-director" onclick="switchProdMode('director')">✨ AI 导演动效直出（主推）</button>
+                  <button class="btn btn-ghost btn-sm" id="mode-btn-export" onclick="switchProdMode('export')">📦 导出剪辑软件工程（可选）</button>
+                  <button class="btn btn-ghost btn-sm" id="mode-btn-shoot" onclick="switchProdMode('shoot')">📱 拍摄提词清单</button>
+                  <button class="btn btn-ghost btn-sm" id="mode-btn-fast" onclick="switchProdMode('fast')">⚡ 轻量快速粗剪</button>
+                </div>
+              </div>
+
+              <!-- 模式 1：AI 导演动效直出（主推） -->
+              <div id="prod-pane-director" style="font-size:13px;line-height:1.75;">
+                <div class="info-box info-primary">
+                  ✨ <b>统一 AI 导演编排 → 动效成片直出</b>：放入拍好的 <code>raw.mp4</code>，自动完成语音听写、音画同步切气口、重点词高亮字幕、景别推拉与手绘配图弹窗。推荐先让 AI 助手审片纠错，再点“按导演编排直出成片”。
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <button class="btn btn-sm" onclick="triggerRemotionEdit('raw.mp4', false)">🎬 识别语音并一键直出成片</button>
+                  <button class="btn btn-ghost btn-sm" onclick="triggerRemotionEdit('raw.mp4', true)">✅ 按当前导演编排直接渲染</button>
+                  <button class="btn btn-ghost btn-sm" onclick="openRemotionStudio()">🎛️ 打开网页时间轴实时预览</button>
+                  <button class="btn btn-ghost btn-sm" onclick="openDraftFolder()">📂 打开草稿文件夹</button>
+                </div>
+                <div id="remotion-video-box"></div>
+              </div>
+
+              <!-- 模式 2：可选导出专业剪辑软件工程 -->
+              <div id="prod-pane-export" style="display:none;font-size:13px;line-height:1.75;">
+                <div class="info-box info-success">
+                  📦 <b>可选二次精修出口</b>：如果想继续加美颜滤镜、热门 BGM 或硬件加速秒导出，可以把同一份 AI 导演编排一键导出为剪映专业版多轨道草稿（自动跳过 C 盘，保护系统盘空间）。
+                </div>
+                <div class="form-row" style="margin-bottom:10px;">
+                  <input id="jy-root-input" class="input flex-1" placeholder="非 C 盘草稿目录（留空则自动探测，如 D:\JianyingPro Drafts）" style="font-size:12px;padding:6px 10px;" />
+                  <button class="btn btn-sm" onclick="exportJianyingDraft()">📦 导出多轨道草稿工程</button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                  <button class="btn btn-ghost btn-sm" onclick="openJianying()">✂️ 打开本地剪辑软件</button>
+                  <button class="btn btn-ghost btn-sm" onclick="openDraftFolder()">📂 打开素材文件夹</button>
+                  <button class="btn btn-ghost btn-sm" onclick="copyCurrentDraftPath()">📋 复制素材路径</button>
+                </div>
+                <div id="jy-export-result" style="font-size:12px;color:#a7f3d0;margin-bottom:6px;"></div>
+                <div id="jy-srt-hint" style="font-size:12px;color:var(--muted);"></div>
+              </div>
+
+              <!-- 模式 3：拍摄与提词清单 -->
+              <div id="prod-pane-shoot" style="display:none;font-size:13px;line-height:1.75;">
+                <div class="info-box info-success">
+                  📱 <b>轻量拍摄 3 步走（零本地环境依赖也能拍出好片）</b>：
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+                    <input type="checkbox" style="margin-top:5px;" />
+                    <span><b>第 1 步（录口播）</b>：手机竖屏架在与眼睛齐平处，面对自然光。点上方「复制纯口播词」贴入任意提词器，卡壳不用停录，停顿 1 秒重念即可。</span>
+                  </label>
+                  <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+                    <input type="checkbox" style="margin-top:5px;" />
+                    <span><b>第 2 步（放素材）</b>：把拍好的视频重命名为 <code>raw.mp4</code> 放进当前草稿目录，再回到「AI 导演动效直出」或用你熟悉的剪辑软件成片。</span>
+                  </label>
+                  <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+                    <input type="checkbox" style="margin-top:5px;" />
+                    <span><b>第 3 步（套封面与发布）</b>：下载下方生成的封面图与配图，片尾留出 3 秒要点清单卡提升收藏率。</span>
+                  </label>
+                </div>
+                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" onclick="openDraftFolder()">📂 打开本地素材文件夹</button>
+                  <button class="btn btn-ghost btn-sm" onclick="copyCurrentDraftPath()">📋 复制素材路径</button>
+                </div>
+                <div id="manual-folder-path" style="margin-top:6px;font-size:11px;color:var(--muted);word-break:break-all;"></div>
+              </div>
+
+              <!-- 模式 4：轻量快速粗剪 -->
+              <div id="prod-pane-fast" style="display:none;font-size:13px;line-height:1.75;">
+                <div class="info-box info-warn">
+                  ⚡ <b>无 Node.js 时的轻量备选</b>：仅用 FFmpeg 即可完成静音压缩、竖屏裁剪与基础字幕烧录，或免拍摄合成一段测试样片检查脚本节奏。
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <button class="btn btn-sm" onclick="triggerAutoEdit('raw')">🎥 快速粗剪我的原片 (raw.mp4)</button>
+                  <button class="btn btn-ghost btn-sm" onclick="triggerAutoEdit('preview')">🧪 免拍摄生成节奏测试样片</button>
+                </div>
+                <div id="draft-video-box"></div>
+              </div>
+            </div>
+
+            <div style="font-size:14px;font-weight:600;margin-bottom:10px;color:var(--muted);">
+              视觉物料（点击可放大预览或下载）
+            </div>
+            <div id="draft-assets-grid" class="assets-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 灵感墙 -->
+    <div id="tab-ideas" class="tab-pane">
+      <div class="card">
+        <div class="card-title">✍️ 一句话记灵感（同步写入 media-desk/ideas.md）</div>
+        <div class="form-row">
+          <input id="new-idea-title" class="input flex-1" placeholder="输入新灵感，例如：用 50 秒讲清楚一个最实用的效率技巧..." />
+          <select id="new-idea-format" class="input">
+            <option value="短视频口播（50s，竖屏 9:16）">短视频口播（50s，竖屏 9:16）</option>
+            <option value="横屏中长视频（3-5min）">横屏中长视频（3-5min）</option>
+            <option value="图文笔记">图文笔记</option>
+          </select>
+          <input id="new-idea-angle" class="input" placeholder="切入角度（如：痛点共鸣+实操）" value="痛点共鸣 + 实操演示" />
+          <button class="btn" onclick="createIdea()">+ 记入灵感墙</button>
+        </div>
+      </div>
+      <div id="ideas-container" class="ideas-grid"></div>
+    </div>
+
+    <!-- 3. 发布排期 -->
+    <div id="tab-schedule" class="tab-pane">
+      <div class="card">
+        <div class="card-title">📅 新增发布排期</div>
+        <div class="form-row">
+          <input type="date" id="sched-date" class="input" />
+          <input id="sched-weekday" class="input" placeholder="星期（如：周五）" value="周五" style="width:95px;" />
+          <input id="sched-platform" class="input" placeholder="平台" value="抖音 / 小红书" style="width:150px;" />
+          <input id="sched-idea-id" class="input" placeholder="关联编号" value="IDEA-001" style="width:120px;" />
+          <input id="sched-title" class="input flex-1" placeholder="发布标题 / 选题说明" />
+          <input id="sched-notes" class="input" placeholder="备注时间" value="晚上 20:00 发布" style="width:150px;" />
+          <button class="btn" onclick="createSchedule()">+ 加入排期表</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">排期日历列表</div>
+        <table>
+          <thead>
+            <tr>
+              <th>计划日期</th><th>星期</th><th>平台</th><th>编号</th><th>标题 / 选题</th><th>状态</th><th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. 数据复盘 -->
+    <div id="tab-analytics" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 录入作品数据（写入 media-desk/analytics/metrics.csv）</span>
+          <button class="btn btn-ghost btn-sm" onclick="copyPrompt('请读取 media-desk/analytics/metrics.csv 帮我做一次完整的数据复盘，并给出下期优化建议和衍生选题')">
+            📋 复制“让 AI 复盘”指令
+          </button>
+        </div>
+        <div class="form-row">
+          <input type="date" id="m-date" class="input" />
+          <input id="m-id" class="input" placeholder="编号" value="IDEA-001" style="width:105px;" />
+          <input id="m-platform" class="input" placeholder="平台" value="抖音" style="width:100px;" />
+          <input id="m-title" class="input flex-1" placeholder="作品标题" />
+          <input type="number" id="m-views" class="input" placeholder="播放量" style="width:105px;" />
+          <input type="number" id="m-likes" class="input" placeholder="点赞" style="width:90px;" />
+          <input type="number" id="m-comments" class="input" placeholder="评论" style="width:90px;" />
+          <input type="number" id="m-saves" class="input" placeholder="收藏" style="width:90px;" />
+          <input id="m-comp" class="input" placeholder="完播率(如25%)" style="width:125px;" />
+          <button class="btn" onclick="createMetric()">+ 录入数据</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">历史作品表现明细</div>
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th><th>编号</th><th>平台</th><th>标题</th><th>播放量</th><th>点赞</th><th>评论</th><th>收藏</th><th>完播率</th><th>互动率</th>
+            </tr>
+          </thead>
+          <tbody id="metrics-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. 写作风格库 -->
+    <div id="tab-styles" class="tab-pane">
+      <div id="styles-container"></div>
+    </div>
+
+    <!-- 6. 环境体检与设置 -->
+    <div id="tab-doctor" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🩺 本地环境一键体检</span>
+          <button class="btn btn-sm" onclick="loadDoctor(true)">重新检测</button>
+        </div>
+        <div class="info-box info-primary">
+          🌱 <b>轻量创作模式（记灵感、写稿、分镜、生图、复盘）</b>完全不依赖下方任何本地工具，直接用你的 AI 助手即可开箱使用。<br/>
+          🎬 只有需要使用<b>本地自动切气口、动效直出成片或导出剪辑工程</b>时，才需要补齐对应项。
+        </div>
+        <div id="doctor-list" class="doctor-list">正在检测本机环境...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ 本地偏好设置（保存在本机 config.json，不会上传）</div>
+        <div class="form-row" style="margin-bottom:10px;">
+          <label style="font-size:13px;color:var(--muted);">语音识别模型精度：</label>
+          <select id="cfg-whisper-model" class="input">
+            <option value="tiny">tiny（最快，约 75MB）</option>
+            <option value="base">base（推荐平衡，约 140MB）</option>
+            <option value="small">small（更准但更慢，约 460MB）</option>
+          </select>
+          <label style="font-size:13px;color:var(--muted);">国内模型下载镜像：</label>
+          <input id="cfg-hf-endpoint" class="input flex-1" placeholder="https://hf-mirror.com" />
+        </div>
+        <div class="form-row">
+          <label style="font-size:13px;color:var(--muted);">可选剪映草稿目录（非 C 盘）：</label>
+          <input id="cfg-jy-dir" class="input flex-1" placeholder="留空自动探测非 C 盘，例如 D:\JianyingPro Drafts" />
+          <button class="btn" onclick="saveSettings()">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="img-modal" class="modal" onclick="this.style.display='none'">
+    <img id="img-modal-target" src="" alt="Preview" />
+  </div>
+
+  <script>
+    let STATE = { ideas: [], drafts: [], schedule: [], styles: [], metrics: [], config: {} };
+    let CURRENT_DOC_MODE = 'script';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'doctor') loadDoctor(false);
+    }
+
+    async function loadWorkspace(notify = false) {
+      const res = await fetch('/api/workspace');
+      STATE = await res.json();
+      renderAll();
+      if (notify) showToast('已同步最新本地工作区文件');
+    }
+
+    async function loadDoctor(notify = false) {
+      const box = document.getElementById('doctor-list');
+      const res = await fetch('/api/doctor');
+      const data = await res.json();
+      const pillMap = {
+        ok: ['pill-ok', '✅ 已就绪'],
+        warn: ['pill-warn', '⚠️ 需注意'],
+        missing: ['pill-missing', '❌ 未安装'],
+        optional: ['pill-optional', 'ℹ️ 可选']
+      };
+      box.innerHTML = (data.items || []).map(item => {
+        const [cls, txt] = pillMap[item.status] || ['pill-optional', item.status];
+        return `
+          <div class="doctor-row">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${item.name} <span style="font-size:12px;color:var(--muted);font-weight:400;">(${item.tier})</span></div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">${item.detail}</div>
+              ${item.fix ? `<div style="font-size:12px;color:#fcd34d;margin-top:4px;">💡 解决方式：${item.fix}</div>` : ''}
+            </div>
+            <span class="status-pill ${cls}">${txt}</span>
+          </div>
+        `;
+      }).join('');
+      if (notify) showToast('环境体检已完成');
+    }
+
+    async function saveSettings() {
+      const payload = {
+        whisper_model: document.getElementById('cfg-whisper-model').value,
+        hf_endpoint: document.getElementById('cfg-hf-endpoint').value.trim(),
+        jianying_drafts_dir: document.getElementById('cfg-jy-dir').value.trim()
+      };
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert(data.error || '保存失败');
+        return;
+      }
+      await loadWorkspace();
+      await loadDoctor();
+      showToast('设置已保存到本机 config.json');
+    }
+
+    function renderAll() {
+      document.getElementById('stat-ideas').textContent = STATE.ideas.length;
+      document.getElementById('stat-drafts').textContent = STATE.drafts.length;
+      document.getElementById('stat-schedule').textContent = STATE.schedule.length;
+
+      let totalViews = 0, totalEng = 0;
+      STATE.metrics.forEach(m => {
+        const v = Number(m.views || 0);
+        const e = Number(m.likes || 0) + Number(m.comments || 0) + Number(m.saves || 0) + Number(m.shares || 0);
+        totalViews += v;
+        totalEng += e;
+      });
+      const rate = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(1) + '%' : '0%';
+      document.getElementById('stat-metrics').textContent = `${STATE.metrics.length} / ${rate}`;
+
+      if (STATE.config) {
+        document.getElementById('cfg-whisper-model').value = STATE.config.whisper_model || 'base';
+        document.getElementById('cfg-hf-endpoint').value = STATE.config.hf_endpoint || 'https://hf-mirror.com';
+        document.getElementById('cfg-jy-dir').value = STATE.config.jianying_drafts_dir || STATE.jianying_drafts_dir || '';
+      }
+
+      renderDraftSelector();
+      renderIdeas();
+      renderSchedule();
+      renderMetrics();
+      renderStyles();
+    }
+
+    function renderDraftSelector() {
+      const sel = document.getElementById('draft-select');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      STATE.drafts.forEach((d, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = d.slug;
+        sel.appendChild(opt);
+      });
+      if (prev && sel.options[prev]) sel.value = prev;
+      renderSelectedDraft();
+    }
+
+    function switchDraftDoc(mode) {
+      CURRENT_DOC_MODE = mode;
+      renderSelectedDraft();
+    }
+
+    function renderSelectedDraft() {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      const box = document.getElementById('draft-doc-box');
+      const grid = document.getElementById('draft-assets-grid');
+
+      if (!draft) {
+        box.textContent = '暂无成稿。\n\n你可以在「灵感墙」复制一键出成稿指令，发给你的 AI 助手（Antigravity / Codex / 豆包 / Claude 等）生成第一份成稿。';
+        grid.innerHTML = '';
+        return;
+      }
+
+      box.textContent = CURRENT_DOC_MODE === 'script'
+        ? (draft.script || '暂无 script.md')
+        : (draft.storyboard || '暂无 storyboard.md');
+
+      grid.innerHTML = (draft.assets || []).map(a => `
+        <div class="asset-item">
+          <img src="${a.url}?t=${Date.now()}" alt="${a.name}" onclick="previewImg('${a.url}')" />
+          <div class="asset-caption">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span>
+            <a href="${a.url}" download="${a.name}" style="color:var(--accent);text-decoration:none;">下载</a>
+          </div>
+        </div>
+      `).join('');
+
+      const pathEl = document.getElementById('manual-folder-path');
+      if (pathEl && draft.folder_path) {
+        pathEl.textContent = '本地草稿目录：' + draft.folder_path;
+      }
+
+      const jyInput = document.getElementById('jy-root-input');
+      if (jyInput && !jyInput.value && STATE.jianying_drafts_dir) {
+        jyInput.value = STATE.jianying_drafts_dir;
+      }
+
+      const jyHint = document.getElementById('jy-srt-hint');
+      if (jyHint) {
+        jyHint.innerHTML = draft.srt_url
+          ? `已就绪：<a href="${draft.srt_url}" download="subtitles.srt" style="color:var(--accent);">⬇ 下载参考字幕 subtitles.srt</a>`
+          : '提示：如果先运行了 AI 导演审片，导出工程时会自动带上纠错后的高亮字幕。';
+      }
+
+      const vbox = document.getElementById('draft-video-box');
+      const rvbox = document.getElementById('remotion-video-box');
+      const vids = draft.videos || [];
+      let videoHtml = '';
+      if (!vids.length) {
+        videoHtml = '<div style="font-size:13px;color:var(--muted);">当前草稿还没有视频文件。把录好的原片重命名为 <code>raw.mp4</code> 放进草稿目录，再点击上方按钮即可。</div>';
+      } else {
+        const mainVid = vids[0];
+        videoHtml = `
+          <div style="display:flex;flex-direction:column;align-items:center;background:#090d16;padding:12px;border-radius:10px;border:1px solid var(--border);">
+            <video controls style="max-height:380px;max-width:100%;border-radius:8px;" src="${mainVid.url}?t=${Date.now()}"></video>
+            <div style="margin-top:8px;font-size:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+              <span style="color:var(--success);font-weight:600;">当前视频：${mainVid.label}</span>
+              <a href="${mainVid.url}" download="${mainVid.name}" style="color:var(--accent);text-decoration:none;">⬇ 下载视频</a>
+              ${draft.srt_url ? `<a href="${draft.srt_url}" download="subtitles.srt" style="color:var(--accent);text-decoration:none;">⬇ 下载字幕 .srt</a>` : ''}
+            </div>
+          </div>
+        `;
+      }
+      if (vbox) vbox.innerHTML = videoHtml;
+      if (rvbox) rvbox.innerHTML = videoHtml;
+    }
+
+    function switchProdMode(mode) {
+      ['director', 'export', 'shoot', 'fast'].forEach(m => {
+        document.getElementById('prod-pane-' + m).style.display = (m === mode) ? 'block' : 'none';
+        const btn = document.getElementById('mode-btn-' + m);
+        if (m === mode) btn.classList.remove('btn-ghost');
+        else btn.classList.add('btn-ghost');
+      });
+    }
+
+    async function openDraftFolder() {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft) return showToast('请先生成一个成稿项目');
+      const res = await fetch('/api/open-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: draft.slug })
+      });
+      const data = await res.json();
+      if (data.ok) showToast('已打开草稿文件夹');
+      else alert(data.error || '打开失败');
+    }
+
+    function copyCurrentDraftPath() {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft || !draft.folder_path) return;
+      navigator.clipboard.writeText(draft.folder_path);
+      showToast('已复制草稿路径');
+    }
+
+    async function exportJianyingDraft() {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft) return showToast('请先选择一个成稿项目');
+      const jyRoot = document.getElementById('jy-root-input').value.trim();
+      const res = await fetch('/api/export-jianying', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: draft.slug, jy_root: jyRoot })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert('导出工程失败：' + (data.error || '未知错误'));
+        return;
+      }
+      const box = document.getElementById('jy-export-result');
+      const rawNote = data.has_raw_video
+        ? `已接入主视频 ${data.main_video}`
+        : '暂未检测到视频素材，已用封面占位';
+      if (data.synced_to_jianying) {
+        box.innerHTML = `✅ 已同步多轨道工程到：<code>${data.jianying_dir}</code>（${rawNote}）`;
+      } else {
+        box.innerHTML = `✅ 已在本地备份目录生成工程：<code>${data.local_export_dir}</code>（${rawNote}）。<br/>⚠️ 未探测到非 C 盘草稿目录（为保护 C 盘未默认写入）。建议在剪映设置中将草稿改至 D/E 盘并填回上方输入框。`;
+      }
+      showToast('🎉 多轨道草稿工程已导出');
+    }
+
+    async function openJianying() {
+      const res = await fetch('/api/open-jianying', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      if (data.ok) showToast('正在启动本地剪辑软件...');
+      else alert(data.error || '未能自动启动');
+    }
+
+    async function triggerAutoEdit(mode) {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft) return showToast('请先选择一个成稿项目');
+      showToast(mode === 'raw' ? '正在快速粗剪原片，请稍候...' : '正在合成测试样片，请稍候...');
+      const res = await fetch('/api/auto-edit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: draft.slug, mode })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert('粗剪提示：' + (data.error || '未知错误'));
+        return;
+      }
+      await loadWorkspace();
+      showToast('🎉 已完成：' + data.output);
+    }
+
+    async function triggerRemotionEdit(source, renderOnly) {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft) return showToast('请先选择一个成稿项目');
+      showToast(renderOnly ? '正在按当前导演编排渲染成片，请稍候...' : '正在识别语音、自动切气口并渲染动效成片（首次运行需下载约 140MB 语音模型），请稍候...');
+      const res = await fetch('/api/remotion-edit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: draft.slug, source, render_only: renderOnly })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert('渲染提示：' + (data.error || '未知错误'));
+        return;
+      }
+      await loadWorkspace();
+      showToast('🎉 动效成片已直出：' + data.output);
+    }
+
+    async function openRemotionStudio() {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft) return showToast('请先选择一个成稿项目');
+      showToast('正在启动网页时间轴预览...');
+      const res = await fetch('/api/remotion-studio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: draft.slug })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast('预览启动中，即将打开 http://localhost:3000');
+        setTimeout(() => window.open(data.url || 'http://localhost:3000', '_blank'), 1500);
+      } else {
+        alert(data.error || '启动失败');
+      }
+    }
+
+    function previewImg(url) {
+      document.getElementById('img-modal-target').src = url;
+      document.getElementById('img-modal').style.display = 'flex';
+    }
+
+    function copyTeleprompterText() {
+      const sel = document.getElementById('draft-select');
+      const draft = STATE.drafts[sel.value] || STATE.drafts[0];
+      if (!draft || !draft.script) return showToast('当前没有可复制的口播脚本');
+      const match = draft.script.split('## 二、口播脚本')[1] || draft.script;
+      const bodyOnly = match.split('## 三、')[0]
+        .replace(/### .*/g, '')
+        .replace(/`\[.*?\]`/g, '')
+        .replace(/\*\*/g, '')
+        .trim();
+      navigator.clipboard.writeText(bodyOnly);
+      showToast('已复制纯口播词（已自动去掉镜头提示），可直接粘贴到任意提词器');
+    }
+
+    function copyPrompt(text) {
+      navigator.clipboard.writeText(text);
+      showToast('指令已复制，直接粘贴到你的 AI 助手对话框发送即可！');
+    }
+
+    function renderIdeas() {
+      const box = document.getElementById('ideas-container');
+      box.innerHTML = STATE.ideas.map(item => `
+        <div class="idea-card">
+          <div>
+            <div class="idea-header">
+              <span class="badge">${item.id}</span>
+              <select class="input btn-sm" onchange="changeIdeaStatus('${item.id}', this.value)">
+                ${['💡 灵感中', '✍️ 制作中', '📅 已排期', '🚀 已发布'].map(s =>
+                  `<option value="${s}" ${item.status === s ? 'selected' : ''}>${s}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="idea-title" style="margin-top:10px;">${item.title}</div>
+            <div class="idea-meta" style="margin-top:8px;">
+              形式：${item.format || '-'}<br/>
+              切入角度：${item.angle || '-'}<br/>
+              创建日期：${item.date || '-'}
+            </div>
+          </div>
+          <div class="idea-actions">
+            <button class="btn btn-sm" onclick="copyPrompt('把 ${item.id}（${item.title}）做成完整的短视频成稿，包含标题、口播脚本、分镜表，并用你内置的生图能力生成去 AI 味的封面和配图')">
+              📋 复制“一键出成稿”指令
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function createIdea() {
+      const titleEl = document.getElementById('new-idea-title');
+      const title = titleEl.value.trim();
+      if (!title) return showToast('请先输入灵感内容');
+      const format = document.getElementById('new-idea-format').value;
+      const angle = document.getElementById('new-idea-angle').value;
+      await fetch('/api/ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, format, angle })
+      });
+      titleEl.value = '';
+      await loadWorkspace();
+      showToast('新灵感已写入 media-desk/ideas.md');
+    }
+
+    async function changeIdeaStatus(id, status) {
+      await fetch('/api/ideas/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status })
+      });
+      await loadWorkspace();
+      showToast(`${id} 状态已更新为 ${status}`);
+    }
+
+    function renderSchedule() {
+      const tbody = document.getElementById('schedule-tbody');
+      if (!STATE.schedule.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">暂无排期，可在上方添加，或在对话中让 AI 帮你安排排期。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.schedule.map(s => `
+        <tr>
+          <td>${s.date}</td><td>${s.weekday}</td><td>${s.platform}</td>
+          <td><span class="badge">${s.idea_id}</span></td><td>${s.title}</td><td>${s.status}</td><td>${s.notes}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function createSchedule() {
+      const title = document.getElementById('sched-title').value.trim();
+      if (!title) return showToast('请填写排期标题或选题说明');
+      const payload = {
+        date: document.getElementById('sched-date').value || new Date().toISOString().slice(0, 10),
+        weekday: document.getElementById('sched-weekday').value,
+        platform: document.getElementById('sched-platform').value,
+        idea_id: document.getElementById('sched-idea-id').value,
+        title,
+        notes: document.getElementById('sched-notes').value
+      };
+      await fetch('/api/schedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('sched-title').value = '';
+      await loadWorkspace();
+      showToast('已加入发布排期表');
+    }
+
+    function renderMetrics() {
+      const tbody = document.getElementById('metrics-tbody');
+      if (!STATE.metrics.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="color:var(--muted);">暂无复盘数据，作品发布后可在上方录入或直接导入平台 CSV。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.metrics.map(m => {
+        const v = Number(m.views || 0);
+        const e = Number(m.likes || 0) + Number(m.comments || 0) + Number(m.saves || 0);
+        const rate = v > 0 ? ((e / v) * 100).toFixed(1) + '%' : '-';
+        return `
+          <tr>
+            <td>${m.date || ''}</td><td><span class="badge">${m.idea_id || ''}</span></td>
+            <td>${m.platform || ''}</td><td>${m.title || ''}</td><td>${m.views || 0}</td>
+            <td>${m.likes || 0}</td><td>${m.comments || 0}</td><td>${m.saves || 0}</td>
+            <td>${m.completion_rate || '-'}</td>
+            <td style="color:var(--success);font-weight:600;">${rate}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function createMetric() {
+      const title = document.getElementById('m-title').value.trim();
+      if (!title) return showToast('请填写作品标题');
+      const payload = {
+        date: document.getElementById('m-date').value || new Date().toISOString().slice(0, 10),
+        idea_id: document.getElementById('m-id').value,
+        platform: document.getElementById('m-platform').value,
+        title,
+        views: document.getElementById('m-views').value || '0',
+        likes: document.getElementById('m-likes').value || '0',
+        comments: document.getElementById('m-comments').value || '0',
+        saves: document.getElementById('m-saves').value || '0',
+        completion_rate: document.getElementById('m-comp').value || ''
+      };
+      await fetch('/api/metrics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('m-title').value = '';
+      await loadWorkspace();
+      showToast('数据已录入 metrics.csv');
+    }
+
+    function renderStyles() {
+      const box = document.getElementById('styles-container');
+      box.innerHTML = STATE.styles.map(s => `
+        <div class="card">
+          <div class="card-title"><span>🎨 风格档案：${s.filename}</span></div>
+          <div class="md-box">${s.content}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('sched-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('m-date').value = new Date().toISOString().slice(0, 10);
+    loadWorkspace();
+  </script>
+</body>
+</html>

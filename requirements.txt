@@ -1,0 +1,10 @@
+# 语音识别与智能切气口核心依赖（完整版必需）
+faster-whisper>=1.2.0
+numpy>=1.24.0
+
+# 可选：导出剪映专业版多轨道草稿工程（不需要剪映导出可不装）
+pyJianYingDraft>=0.3.1
+
+# 可选：仅当使用 extras/gemini_image.py 通过 API Key 独立调用生图时需要
+# google-genai>=3.5.0
+# python-dotenv>=1.0.0
