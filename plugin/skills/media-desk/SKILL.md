@@ -77,21 +77,28 @@ description: 跨 Agent 自媒体工作台核心工作流：初始化工作区、
 
 > 若用户明确说明“先出脚本，暂不生图”，则跳过第 4 步。
 
-### 第 5 步：合成可播放的竖屏短视频成片（不要只停留在文字和图片！）
-成稿与视觉物料完成后，**主动继续完成视频成片输出**（除非用户明确说“只要图文，不用出视频”）：
-1. **免拍摄试跑 / 尚未上传真人原片时（Demo 成片模式）**：
-   - 若当前 Agent 拥有自带的**语音合成 (TTS)** 能力（如豆包内置配音），可先将纯口播词合成为配音文件（如 `voice.mp3`），再传入 `--audio voice.mp3`；否则脚本会自动尝试 `edge-tts` / 系统语音合成。
-   - 调用本技能自带的跨平台脚本 `scripts/make_video.py`（兼容 Windows / macOS / Linux 沙盒，仅依赖 Python + FFmpeg），将刚生成的封面、配图（带平滑推拉运镜）、配音与自动对齐字幕合成 **1080×1920 竖屏成片 `demo_video.mp4`**：
+### 第 5 步：AI 导演精装出片与杂志感封面合成（与本地 Remotion 1:1 同款效果！）
+成稿与视觉物料完成后，**不要只停留在文字和图片**，直接用本技能内置的统一导演引擎 `scripts/make_video.py`（兼容 Windows / macOS / Linux 沙盒，零 Node.js 也能渲染 1:1 精装效果）完成完整出片：
+1. **生成统一 AI 导演单 `remotion_props.json`**：
+   - 若用户尚未上传 `raw.mp4`（免拍摄试跑），可先用当前 Agent 自带的 TTS 配音生成 `voice.mp3` 再传入 `--audio voice.mp3`；无自带配音时脚本会自动尝试 `edge-tts` / 系统语音：
      ```bash
-     python scripts/make_video.py --dir media-desk/drafts/<IDEA-ID>-<slug> --mode demo
+     python scripts/make_video.py --dir <草稿目录> --action prepare
      ```
-   - 若当前 Agent 支持直接调用内置“图生视频 / 视频生成”工具且无终端环境，也可直接基于封面/分镜调用内置视频能力产出成片，并向用户说明后续上传真人原片即可升级为真人粗剪。
-2. **用户已上传真人原片 (`raw.mp4`) 时**：
-   - 若处于完整本地工作区（存在 `engine/remotion_edit.py`），转交 `media-video-director` 走完整 AI 导演审片与动效直出；
-   - 若处于无 Whisper / Node.js 的云端或桌面 Agent 沙盒，直接运行自带脚本做音画同步自动切气口成片：
-     ```bash
-     python scripts/make_video.py --dir media-desk/drafts/<IDEA-ID>-<slug> --mode raw
-     ```
+   - 若用户已上传真人原片 `raw.mp4`，同一条命令会自动切气口并生成 `jumpcut.mp4` + `remotion_props.json`。
+2. **AI 导演亲自审片编排（核心！）**：
+   - 打开 `<草稿目录>/remotion_props.json`，对照 `script.md` 亲自精修：
+     - 精炼开场 Hook 的 `title` 与 `badgeText`；
+     - 修正字幕错别字，并为关键句设置准确的金黄高亮词 `highlight`；
+     - 把 `brolls` 弹窗时间帧精准对齐口播内容，写清每张图的 `label`；
+     - 定制 `cover`（杂志感大字标题与副标题）与 `endCard`（片尾 3 秒可截图收藏清单卡）。
+3. **一键渲染精装竖屏成片 + 暖陶红杂志感封面**：
+   ```bash
+   python scripts/make_video.py --dir <草稿目录> --action render --out final_video.mp4
+   ```
+   这一步会一次性产出与 Remotion 1:1 同款视觉的：
+   - **`final_video.mp4`**（1080×1920 30fps：顶部暖金进度条 + 开场黄胶囊 Hook 卡片 + 景别推拉 + 圆角白框 B-roll 弹窗卡 + 底部圆角关键词金黄高亮字幕 + 片尾 3 秒可截图收藏清单卡）
+   - **`cover_douyin.jpg`**（9:16 暖陶红杂志感封面）与 **`cover_xhs.jpg`**（3:4 杂志感封面，彻底无乱码！）
+   - 如处于本地完整工作区且装了 Remotion，也可无缝改用 `engine/remotion_edit.py --action render-only` 渲染或 `engine/jianying_draft.py` 导出剪映多轨道草稿（共用同一份 `remotion_props.json`）。
 
 ### 第 6 步：更新灵感状态
 将 `media-desk/ideas.md` 中对应灵感的状态更新为 `✍️ 制作中`，并列出 `script.md`、`storyboard.md`、配图与成片视频 `demo_video.mp4`（或 `final_video.mp4`）的文件路径。

@@ -1,0 +1,30 @@
+{
+  "title": "一句话搭出你的 AI 自媒体工作台",
+  "badgeText": "开源自媒体工作流演示",
+  "audioSrc": "",
+  "fps": 30,
+  "durationInFrames": 1500,
+  "scenes": [
+    {"id": "hook", "startFrame": 0, "endFrame": 240},
+    {"id": "ideation", "startFrame": 240, "endFrame": 540},
+    {"id": "director", "startFrame": 540, "endFrame": 870},
+    {"id": "remotion", "startFrame": 870, "endFrame": 1080},
+    {"id": "jianying", "startFrame": 1080, "endFrame": 1320},
+    {"id": "cta", "startFrame": 1320, "endFrame": 1500}
+  ],
+  "captions": [
+    {"text": "以前剪一条一分钟口播，切气口对字幕要折腾俩小时", "startFrame": 10, "endFrame": 115, "highlight": "折腾俩小时"},
+    {"text": "现在一句话，脚本配图和视频轨道全自动搞定", "startFrame": 120, "endFrame": 230, "highlight": "全自动搞定"},
+    {"text": "平时冒出想法发给 AI，标题脚本分镜封面一步到位", "startFrame": 250, "endFrame": 520, "highlight": "一步到位"},
+    {"text": "自动听写切气口，AI 导演纠错字幕并精准排配图", "startFrame": 550, "endFrame": 860, "highlight": "AI 导演"},
+    {"text": "既支持动效一键直出，也可按需导出剪辑软件草稿", "startFrame": 880, "endFrame": 1300, "highlight": "一键直出"},
+    {"text": "评论区交流你的剪辑痛点，三步直接照着搭", "startFrame": 1330, "endFrame": 1490, "highlight": "三步直接照着搭"}
+  ],
+  "assets": {
+    "cover": "",
+    "workflow": "",
+    "comparison": "",
+    "storyboard": "",
+    "jianying": ""
+  }
+}

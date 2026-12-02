@@ -11,10 +11,11 @@ description: AI 视频导演工作流（统一导演时间轴 + 一键动效成�
 
 先判断当前环境，**确保在任何 Agent（含豆包/扣子/Claude/Codex 沙盒）都能真正产出可播放的 MP4 成片**：
 
-- **场景 A（云端/桌面 Agent 沙盒，未安装 `faster-whisper` / `Node.js`，或用户还没拍 `raw.mp4`）**：
-  - 直接运行技能自带的跨平台脚本 `scripts/make_video.py`（仅依赖 Python + FFmpeg）：
-    - 免拍摄试跑出动态配图 + 配音 + 字幕竖屏成片：`python scripts/make_video.py --dir <草稿目录> --mode demo`（若当前助手自带 TTS 配音，可先合成音频再加 `--audio voice.mp3`）
-    - 已拍原片 `raw.mp4` 做音画同步自动切气口成片：`python scripts/make_video.py --dir <草稿目录> --mode raw`
+- **场景 A（云端/桌面 Agent 沙盒，或本机未安装 Node.js / Remotion）**：
+  - 直接使用技能自带的 **1:1 精装导演渲染器 `scripts/make_video.py`**（仅依赖 Python + Pillow + FFmpeg，与 Remotion 共用同一份 `remotion_props.json`）：
+    1. 生成导演单：`python scripts/make_video.py --dir <草稿目录> --action prepare`（有 `raw.mp4` 自动切气口，无则自动生成配音样片；如 Agent 自带 TTS，可传 `--audio voice.mp3`）
+    2. 按下方第 2 步亲自审校编辑 `remotion_props.json`（纠错、金黄高亮词、B-roll 弹窗、片尾收藏卡、封面大字）
+    3. 1:1 精装渲染成片 + 杂志感封面：`python scripts/make_video.py --dir <草稿目录> --action render --out final_video.mp4`
 - **场景 B（完整本地工作区，存在 `engine/remotion_edit.py` 且已拍好 `raw.mp4`）**：
   1. 确认目标草稿目录 `media-desk/drafts/<slug>/` 下存在原片（默认为 `raw.mp4`）。
   2. 如为首次运行本地剪辑，先执行环境体检确认依赖已就绪：`python engine/doctor.py`。

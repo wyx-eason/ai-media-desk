@@ -18,10 +18,11 @@
 1. **记入灵感墙**：生成 `IDEA-001`（若在本地工作区，写入 `media-desk/ideas.md`）。
 2. **一键出成稿**：生成 5 组不同套路的候选标题 + 1 份 45–55 秒口播脚本（含 0–3 秒钩子与片尾 3 秒可截图清单卡）+ 分镜表。
 3. **调用你自带的生图能力（零 API Key、纯画面无乱码）**：直接生成 1 张自然光生活感竖屏封面图 + 1 张手绘简笔画 B-roll 配图（提示词明确要求无文字，避免错字乱码）。
-4. **必须合成可播放的竖屏成片 `demo_video.mp4`**：
-   - 优先使用你自带的配音（TTS）生成口播音频，再调用 `skills/media-desk/scripts/make_video.py --dir <草稿目录> --mode demo`（自动加平滑推拉运镜 + 同步字幕，产出 1080×1920 的 `demo_video.mp4`）；若无自带配音，直接运行该脚本自动合成配音与成片。
-   - 若当前环境既无终端也无 FFmpeg，但有内置视频生成能力，则直接调用内置视频能力生成演示片段并向用户说明。
-5. **友好收尾**：简短汇报已产出的脚本、配图和可播放视频 `demo_video.mp4`，并问用户：“发我你的真实选题（或直接丢一段你录的 `raw.mp4`），咱们马上正式出片！”
+4. **必须按 AI 导演流程渲染出精装竖屏成片 `final_video.mp4` + 杂志感封面**：
+   - 运行 `python skills/media-desk/scripts/make_video.py --dir <草稿目录> --action prepare` 生成 `remotion_props.json`（若你自带 TTS 配音，先生成 `voice.mp3` 再加 `--audio voice.mp3`）；
+   - 亲自审校 `remotion_props.json`（精炼开场 Hook 标题、为关键句标 `highlight` 金黄高亮词、精准对齐 `brolls` 弹窗时机与标签、填好 `cover` 和片尾 3 秒 `endCard` 清单）；
+   - 运行 `python skills/media-desk/scripts/make_video.py --dir <草稿目录> --action render --out final_video.mp4`，一次性产出带顶部进度条、开场 Hook 卡片、圆角 B-roll 弹窗、金黄高亮字幕和片尾收藏清单卡的 1080×1920 精装视频，以及 `cover_douyin.jpg` / `cover_xhs.jpg` 两张暖陶红杂志感封面！
+5. **友好收尾**：简短汇报已产出的脚本、精装视频 `final_video.mp4` 与杂志感封面，并问用户：“这就是 Media Desk 完整版的效果！发我你的真实选题（或直接丢一段你录的 `raw.mp4`），咱们马上正式出片！”
 
 ---
 

@@ -1,12 +1,16 @@
 import React from 'react';
 import {Composition, Still} from 'remotion';
 import {TalkingHeadVideo} from './TalkingHeadVideo';
+import {ProductDemoVideo} from './ProductDemoVideo';
 import {CoverStill} from './CoverStill';
 import defaultProps from './defaultProps.json';
+import demoDefaultProps from './demoDefaultProps.json';
 import type {CoverStillProps, TalkingHeadProps} from './types';
+import type {ProductDemoProps} from './demoTypes';
 
 export const RemotionRoot: React.FC = () => {
   const talkingProps = defaultProps as TalkingHeadProps;
+  const demoProps = demoDefaultProps as ProductDemoProps;
   const defaultCoverXhs: CoverStillProps = {
     variant: 'xhs',
     coverSrc: '',
@@ -38,6 +42,22 @@ export const RemotionRoot: React.FC = () => {
           const p = incomingProps as unknown as TalkingHeadProps;
           return {
             durationInFrames: Math.max(30, Number(p.durationInFrames) || 300),
+            fps: Number(p.fps) || 30,
+          };
+        }}
+      />
+      <Composition
+        id="ProductDemo"
+        component={ProductDemoVideo as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={Math.max(30, demoProps.durationInFrames || 1500)}
+        fps={demoProps.fps || 30}
+        width={1080}
+        height={1920}
+        defaultProps={demoProps as unknown as Record<string, unknown>}
+        calculateMetadata={({props: incomingProps}) => {
+          const p = incomingProps as unknown as ProductDemoProps;
+          return {
+            durationInFrames: Math.max(30, Number(p.durationInFrames) || 1500),
             fps: Number(p.fps) || 30,
           };
         }}

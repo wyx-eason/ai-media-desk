@@ -429,7 +429,19 @@ def _require_node_and_cli() -> tuple[Path, Path]:
 
 
 def render_remotion(draft_dir: Path, props_path: Path) -> Path:
-    node_exe, cli_js = _require_node_and_cli()
+    out_mp4 = draft_dir / "final_remotion.mp4"
+    try:
+        node_exe, cli_js = _require_node_and_cli()
+    except FileNotFoundError:
+        # 若未安装 Node.js 或 Remotion，无缝调用内置 1:1 Python 精装导演渲染器，输出同款精装成片与杂志封面
+        py_renderer = config.PROJECT_ROOT / "skills" / "media-desk" / "scripts" / "make_video.py"
+        if not py_renderer.is_file():
+            raise
+        subprocess.run(
+            [sys.executable, str(py_renderer), "--dir", str(draft_dir), "--action", "render", "--out", out_mp4.name],
+            check=True,
+        )
+        return out_mp4
 
     # 确保 jumpcut.mp4 已同步至 public/current，避免切换草稿后误渲染上一个项目
     draft_jumpcut = draft_dir / "jumpcut.mp4"
@@ -438,7 +450,6 @@ def render_remotion(draft_dir: Path, props_path: Path) -> Path:
     if draft_jumpcut.is_file():
         shutil.copy2(draft_jumpcut, public_dir / "jumpcut.mp4")
 
-    out_mp4 = draft_dir / "final_remotion.mp4"
     env = os.environ.copy()
     env["PATH"] = f"{node_exe.parent}{os.pathsep}{env.get('PATH', '')}"
 
