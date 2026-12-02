@@ -7,14 +7,18 @@ description: AI 视频导演工作流（统一导演时间轴 + 一键动效成�
 
 当用户拍好口播原片（`raw.mp4`），希望自动切气口、纠错字幕、编排景别推拉与配图弹窗，并一键输出成片（或按需导出为剪辑软件工程继续精修）时，遵循以下步骤。
 
-## 前置检查
+## 前置检查与环境自适应（沙盒零依赖兜底 + 完整本地引擎）
 
-1. 确认目标草稿目录 `media-desk/drafts/<slug>/` 下存在原片（默认为 `raw.mp4`；若仅做流程演练可使用样片 `preview.mp4`）。
-2. 如为首次运行本地剪辑，先执行环境体检确认依赖已就绪：
-   ```bash
-   python engine/doctor.py
-   ```
-3. 确认存在 `engine/remotion_edit.py`；若需要直接渲染动效成片，需确保 `remotion-studio/node_modules` 已安装。
+先判断当前环境，**确保在任何 Agent（含豆包/扣子/Claude/Codex 沙盒）都能真正产出可播放的 MP4 成片**：
+
+- **场景 A（云端/桌面 Agent 沙盒，未安装 `faster-whisper` / `Node.js`，或用户还没拍 `raw.mp4`）**：
+  - 直接运行技能自带的跨平台脚本 `scripts/make_video.py`（仅依赖 Python + FFmpeg）：
+    - 免拍摄试跑出动态配图 + 配音 + 字幕竖屏成片：`python scripts/make_video.py --dir <草稿目录> --mode demo`（若当前助手自带 TTS 配音，可先合成音频再加 `--audio voice.mp3`）
+    - 已拍原片 `raw.mp4` 做音画同步自动切气口成片：`python scripts/make_video.py --dir <草稿目录> --mode raw`
+- **场景 B（完整本地工作区，存在 `engine/remotion_edit.py` 且已拍好 `raw.mp4`）**：
+  1. 确认目标草稿目录 `media-desk/drafts/<slug>/` 下存在原片（默认为 `raw.mp4`）。
+  2. 如为首次运行本地剪辑，先执行环境体检确认依赖已就绪：`python engine/doctor.py`。
+  3. 确认存在 `engine/remotion_edit.py`；若需要直接渲染动效成片，需确保 `remotion-studio/node_modules` 已安装，按下方标准 4 步导演流程执行。
 
 ## 标准 4 步导演流程
 

@@ -14,7 +14,7 @@
 2. 直接发送这一句话：
    > **「帮我安装 https://github.com/wyx-eason/ai-media-desk 里的 Media Desk 自媒体工作台技能，然后用一个示例选题跑通一遍试试看（直接用你自带的画图功能生成封面和配图，不用 API Key）。」**
 
-仓库根目录的 [AGENTS.md](AGENTS.md) 内置了**跨 Agent 自动安装与首跑协议**，AI 助手读到后会自动完成安装，并当场为你跑通一遍「记灵感 → 写标题/口播脚本/分镜 → 用内置生图出封面与配图」的完整闭环！
+仓库根目录的 [AGENTS.md](AGENTS.md) 与技能内置的 `scripts/make_video.py` 支持**跨 Agent 自动安装与完整试跑**：AI 助手读到后会自动完成安装，并当场为你跑通一遍「记灵感 → 写标题/口播脚本/分镜 → 用内置生图出无乱码封面配图 → 自动配音加字幕合成可播放的竖屏成片 `demo_video.mp4`」的完整闭环！
 
 > 💡 **关于生图与 API Key**：
 > **默认完全不需要配置任何 API Key！** 强烈建议直接使用你当前 AI 助手**自带的生图能力**（如豆包、Antigravity、Codex、ChatGPT 等自带画图）。如果你确实想在命令行用 API Key 批量生图，我们也保留了可选脚本在 [extras/README.md](extras/README.md)。

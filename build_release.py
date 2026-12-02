@@ -49,10 +49,12 @@ license: MIT
 > **重要原则**：生成封面、配图与分镜图时，**优先调用当前 AI 助手内置的生图能力（零配置、无需外部 API Key）**；仅当当前助手无内置生图能力时，输出中文生图提示词。
 
 ## 首次试跑演示（当用户说“装好了，跑个例子试一下”）
+**不要只停留在写稿和生图，必须交付可播放的短视频成片 `demo_video.mp4`：**
 1. 用一个通用示例选题（如“普通人每天用 AI 省出 1 小时的 3 个实用小习惯”）记入灵感 `IDEA-001`。
 2. 一次性输出：5 组候选标题 + 45–55 秒口播脚本（含 0–3 秒钩子与片尾 3 秒可截图清单卡）+ 分镜表。
-3. 直接调用内置生图能力生成 1 张自然光生活感竖屏封面图 + 1 张手绘白板风 B-roll 配图。
-4. 询问用户是否要微调细节，或直接发真实选题开始创作。
+3. 直接调用内置生图能力生成 1 张自然光生活感竖屏封面图 + 1 张手绘简笔画 B-roll 配图（提示词严禁要求画文字，避免错字和英文乱码）。
+4. **合成竖屏成片 `demo_video.mp4`**：运行本技能自带的 `scripts/make_video.py --dir <输出目录> --mode demo`（若当前助手自带 TTS 配音，可先生成音频再传 `--audio <音频路径>`），将封面/配图动态运镜、配音与同步字幕合成真正的 1080×1920 MP4 成片呈现给用户。
+5. 询问用户是否要微调细节，或发真实选题 / 真人原片 `raw.mp4` 开始正式创作。
 
 ---
 
@@ -80,6 +82,12 @@ def build_single_skill_zip() -> Path:
             for tpl in sorted(TEMPLATES_DIR.iterdir()):
                 if tpl.is_file():
                     zf.write(tpl, f"media-desk/assets/templates/{tpl.name}")
+
+        scripts_dir = SKILLS_DIR / "media-desk" / "scripts"
+        if scripts_dir.is_dir():
+            for script_file in sorted(scripts_dir.iterdir()):
+                if script_file.is_file():
+                    zf.write(script_file, f"media-desk/scripts/{script_file.name}")
 
     print(f"[OK] 已打包通用单包 Skill：{out_zip} ({out_zip.stat().st_size / 1024:.1f} KB)")
     return out_zip
