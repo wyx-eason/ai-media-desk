@@ -1,89 +1,90 @@
 ---
 name: media-video-director
-description: AI 视频导演工作流（统一导演时间轴 + 一键动效成片直出 / 可选剪辑软件工程导出）：结合本地 faster-whisper 语音识别与 FFmpeg 音画同步切气口，在对话中完成审片纠错、重点高亮、景别推拉与配图弹窗编排，支持直接渲染动效成片或按需导出多轨道剪辑工程。
+description: AI 视频导演工作流 V2（非破坏性多轨时间轴 + 交互式分镜板门控 + Remotion 透明贴片与 UI 音效 + 剪映 5.9 无损多轨直出）：支持多条实拍口播词级双档粗剪、先看分镜样图并一键切换视觉风格、渲染 ProRes 4444 透明动效贴片，以及 1 秒导出无损剪映多轨草稿或整片直出。
 ---
 
-# AI 视频导演工作流（统一编排 → 一键直出 / 可选工程导出）
+# AI 视频导演工作流 V2（非破坏性时间轴 → 分镜门控 → 透明贴片 → 无损剪映/直出）
 
-当用户拍好口播原片（`raw.mp4`），希望自动切气口、纠错字幕、编排景别推拉与配图弹窗，并一键输出成片（或按需导出为剪辑软件工程继续精修）时，遵循以下步骤。
+当用户拍好实拍口播原片（`footage/a-roll/` 多条素材，或单条 `raw.mp4`）与录屏/实拍 B-roll（`footage/b-roll/`），希望自动去口误留呼吸、先在分镜板审片选风格、加上高清局部放大录屏动效与 UI 音效，并 1 秒无损导出剪映 5.9 多轨草稿（或直接渲染成片）时，遵循以下步骤。
 
-## 前置检查与环境自适应（沙盒零依赖兜底 + 完整本地引擎）
+## 前置检查与环境自适应
 
-先判断当前环境，**确保在任何 Agent（含豆包/扣子/Claude/Codex 沙盒）都能真正产出可播放的 MP4 成片**：
+1. 运行环境体检确认可用能力层级：`python engine/doctor.py`
+   - **完整本地工作区（存在 `engine/roughcut.py`）**：优先走下方 **V2 标准 5 步非破坏性导演流**。
+   - **云端沙盒或无 Node/Remotion 极简环境**：透明贴片 `engine/overlay_render.py` 会自动走 Pillow + FFmpeg ProRes 4444 兜底；整片直出仍兼容 `skills/media-desk/scripts/make_video.py`。
 
-- **场景 A（云端/桌面 Agent 沙盒，或本机未安装 Node.js / Remotion）**：
-  - 直接使用技能自带的 **1:1 精装导演渲染器 `scripts/make_video.py`**（仅依赖 Python + Pillow + FFmpeg，与 Remotion 共用同一份 `remotion_props.json`）：
-    1. 生成导演单：`python scripts/make_video.py --dir <草稿目录> --action prepare`（有 `raw.mp4` 自动切气口，无则自动生成配音样片；如 Agent 自带 TTS，可传 `--audio voice.mp3`）
-    2. 按下方第 2 步亲自审校编辑 `remotion_props.json`（纠错、金黄高亮词、B-roll 弹窗、片尾收藏卡、封面大字）
-    3. 1:1 精装渲染成片 + 杂志感封面：`python scripts/make_video.py --dir <草稿目录> --action render --out final_video.mp4`
-- **场景 B（完整本地工作区，存在 `engine/remotion_edit.py` 且已拍好 `raw.mp4`）**：
-  1. 确认目标草稿目录 `media-desk/drafts/<slug>/` 下存在原片（默认为 `raw.mp4`）。
-  2. 如为首次运行本地剪辑，先执行环境体检确认依赖已就绪：`python engine/doctor.py`。
-  3. 确认存在 `engine/remotion_edit.py`；若需要直接渲染动效成片，需确保 `remotion-studio/node_modules` 已安装，按下方标准 4 步导演流程执行。
+## V2 标准 5 步非破坏性导演流
 
-## 标准 4 步导演流程
+### 第 1 步：词级双档非破坏性粗剪 + 生成交互分镜板（Roughcut）
 
-### 第 1 步：语音听写与音画同步切气口（Prepare）
-
-运行命令，提取语音时间戳、同步删去长静音气口、生成 `jumpcut.mp4` 与初版统一导演时间轴：
+将一条或多条口播原片放入 `media-desk/drafts/<slug>/footage/a-roll/`（兼容根目录 `raw.mp4`），录屏截图或实拍空镜放入 `footage/b-roll/`，运行：
 
 ```bash
-python engine/remotion_edit.py --draft <slug> --source raw.mp4 --action prepare
+python engine/roughcut.py --draft <slug> --pacing natural --style studio-light
 ```
 
-这一步会产出：
-- `media-desk/drafts/<slug>/jumpcut.mp4`（已音画同步切气口、规范为 1080×1920 30fps）
-- `media-desk/drafts/<slug>/remotion_props.json`（统一 AI 导演时间轴，所有出片方式共用同一份编排）
+- `--pacing natural`（默认·自然呼吸档）：保留 `0.25–0.42s` 自然停顿，重点切除长卡壳、纯废词与相邻口误重说（NG）。需要高密度快节奏时传 `--pacing tight`。
+- `--style`：内置 `studio-light`（悬浮浅灰工作室风）与 `minimal-dark`（极简暗黑科技风），可随时切换。
 
-> 注：如果省略 `--draft`，脚本会自动选取最近修改的草稿目录。国内网络环境下默认已自动启用 HuggingFace 镜像源，首次运行会自动下载语音识别模型。
+本步**不破坏原片、不耗时烘焙 `jumpcut.mp4`**，直接产出：
+- `transcript_words.json`（词级时间戳与删段记录）
+- `director_timeline.json`（V2 五轨唯一事实源）
+- `style_contract.md`（本期视觉预设 + 动效物理合同 + 负面禁用清单）
+- `assets/sfx/*.wav`（10 个内置无版权 UI 交互音效）
+- `storyboard.html`（离线可双击打开的交互式分镜门控板）
 
-### 第 2 步：AI 导演审片与编排（核心）
+### 第 2 步：AI 导演审校与分镜门控（先看样图，再渲染）
 
-读取以下文件，以**视频导演**视角亲自审校并直接编辑 `media-desk/drafts/<slug>/remotion_props.json`：
-1. 读取 `media-desk/drafts/<slug>/remotion_props.json`
-2. 对照 `media-desk/drafts/<slug>/script.md`（核对专有名词与段落逻辑）
-3. 检查 `media-desk/drafts/<slug>/assets/` 下的配图（如 `broll-1-*.jpg`、`broll-2-*.jpg`、`visual-*.png`）
-
-导演审校清单：
-- **字幕纠错与精简**：修正语音识别的同音错别字，合并过碎短句，让每屏字幕自然好读。
-- **开场 Hook 卡片**：精炼 `title`（10–20 字、一眼抓人）与 `badgeText`（简洁主题标签）。
-- **重点词高亮**：仅为有核心信息量的句子设置 `highlight`（2–5 个关键词，不滥标）。
-- **景别推拉节奏（`cuts`）**：每隔 6–10 秒或在观点转折处切换 `1.0 ↔ 1.09` 景别，消除呆板感。
-- **B-roll 配图对齐（`brolls`）**：将每张配图的 `startFrame` 精准对齐到对应口播句，`durationFrames` 建议 90–120 帧（3–4 秒），写清贴合画面的 `label`，避免多张图卡重叠。
-
-编辑完成后，将最新 `remotion_props.json` 同步写入 `remotion-studio/src/defaultProps.json`。
-
-### 第 3 步：可视化预览与对话微调（可选）
-
-如需在浏览器实时拖动时间轴检查画面节奏，可启动本地预览工作台：
+1. 读取 `director_timeline.json`、`transcript_words.json` 与 `script.md`，以视频导演视角审校：
+   - 核对被自动剔除的 `removed_before` 是否有误删，修正字幕同音错字，仅为高价值词添加 `highlight`。
+   - 为录屏或重点段落编排 `tracks.overlay` 透明贴片（严格遵循 `style_contract.md` 中的**预备 → 回弹 → 停稳**物理曲线与负面禁用清单），实行 **“固定模板保效率 + AGY 现场特调保惊艳”** 双轨策略：
+     - **高频标品（固定 Remotion 组件，改参数秒出）**：
+       - `ScreenFocusCard`：录屏局部悬浮放大（必填 `focusBox: {x,y,w,h}` 与 `zoomTo`，严禁小字全屏录屏）
+       - `DocHighlightCard`：macOS 文档窗 + 荧光笔划线导读
+       - `SplitCompareCard`：前后/效率双卡对比
+     - **一次性创意炸场镜头（AGY 现场 Vibe Coding 特调）**：
+       - `CustomVibeScene`：当开场或高潮需要独一无二的 3D/概念/隐喻动效时，直接在草稿目录编写 `assets/scenes/<id>.tsx`（导出 `CustomVibeScene` 组件），在 `tracks.overlay` 中填写 `component: "CustomVibeScene"` 与 `props.sceneFile: "assets/scenes/<id>.tsx"`，运行 `overlay_render.py` 即可自动渲染为 3–5 秒 ProRes 4444 透明 `.mov` 并自动还原槽位。
+     - **外部创意片段直挂**：`ExternalClip`（直接挂载 OpenMotion / 其他工具生成的 3–5 秒 `.mov`/`.mp4` 到轨道）。
+2. 提示用户双击打开 `media-desk/drafts/<slug>/storyboard.html`：
+   - 逐段点击试听原声与被删口误；
+   - 预览右侧动效样图与绑定 UI 音效；
+   - 在右上角实时切换 `studio-light` ↔ `minimal-dark` 对比观感。
+3. 若用户决定换风格，执行一键切换并刷新分镜板：
 
 ```bash
-python engine/remotion_edit.py --action studio
+python engine/timeline.py --draft <slug> --action switch-style --style minimal-dark
+python engine/storyboard.py --draft <slug>
 ```
 
-向用户用通俗语言汇报导演编排要点（例如：纠正了哪几个错字、配图分别放在第几秒、哪里做了推近）。用户提出任何调整（如“第二张配图提前 2 秒”“把某句字幕缩短”），直接修改 `remotion_props.json` 并同步到 `remotion-studio/src/defaultProps.json` 即可。
+### 第 3 步：渲染 3–5 秒透明通道动效贴片（无独显极速策略）
 
-### 第 4 步：一键出片（主出口直出 / 可选二次精修导出）
-
-两种出口共用同一份审校好的 `remotion_props.json`，**不会覆盖你的导演修改**：
-
-#### 主出口：一键动效成片直出（推荐默认）
-
-使用 `render-only` 保留所有导演审校结果，直接渲染 1080×1920 成片（不要重新运行 `--action render`，否则会重跑语音识别覆盖手改结果）：
+仅将确认好的短动效贴片渲染为带 Alpha 透明通道的 QuickTime ProRes 4444 `.mov`（`assets/overlays/*.mov`），**避免 CPU 漫长渲染长实拍视频**：
 
 ```bash
-python engine/remotion_edit.py --draft <slug> --action render-only
+python engine/overlay_render.py --draft <slug>
 ```
 
-成片输出路径：`media-desk/drafts/<slug>/final_remotion.mp4`。
-
-#### 可选出口：导出外部剪辑软件多轨道工程（如剪映专业版草稿）
-
-仅当用户希望在专业剪辑软件中继续加美颜、滤镜、热门 BGM 或硬件加速导出时运行：
+### 第 4 步：1 秒无损直出剪映 5.9 多轨草稿（推荐主出口）
 
 ```bash
 python engine/jianying_draft.py --draft <slug>
+# 若已在剪映 5.9 建立个人美颜/调色模板草稿（如 MediaDesk_Master）：
+python engine/jianying_draft.py --draft <slug> --template MediaDesk_Master
 ```
 
-- **系统盘保护规则**：在 Windows 上，脚本会自动探测非 C 盘草稿目录（或读取 `config.json` / `JIANYING_DRAFTS_DIR`），**默认严格禁止写入 C 盘**，避免视频缓存撑爆系统盘；同时一定会在 `media-desk/drafts/<slug>/jianying_draft/<slug>` 保留本地工程备份。
-- 如未自动探测到非 C 盘目录，提示用户在剪辑软件设置中将草稿位置改至 D 盘或 E 盘，再通过 `--jy-root "D:\JianyingPro Drafts"` 或在工作台网页设置中保存即可。
+导出结果包含完整五轨且 **100% 非破坏性**：
+- `main_aroll`：直接 `source_timerange` 切片多条原始 A-roll（可在剪映中随时拖长边缘拉回气口）
+- `broll_pip_*`：视频/图片 B-roll 画中画轨
+- `overlay_alpha_*`：透明通道弹簧动效贴片轨
+- `hook_title` + `captions`：开场大字与高亮字幕轨
+- `audio_sfx_*` / `audio_bgm`：自动对齐贴片节点的 UI 交互音效与 BGM 轨
+- **Windows 系统盘保护**：默认严格禁止写入 C 盘，自动写入非 C 盘剪映草稿目录并在 `media-desk/drafts/<slug>/jianying_draft/<slug>` 留存备份。
+
+### 兼容出口：旧版整片直出（TalkingHead / 沙盒兜底）
+
+如需不经剪映直接渲染整条 MP4 成片，仍保留 V1 命令兼容：
+
+```bash
+python engine/remotion_edit.py --draft <slug> --source raw.mp4 --action prepare
+python engine/remotion_edit.py --draft <slug> --action render-only
+```

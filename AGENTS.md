@@ -40,3 +40,7 @@
 - 语音识别与切气口：`python engine/remotion_edit.py --draft <slug> --source raw.mp4 --action prepare`
 - 按导演编排一键直出动效成片：`python engine/remotion_edit.py --draft <slug> --action render-only`
 - 可选导出剪映多轨道工程：`python engine/jianying_draft.py --draft <slug>`（Windows 默认严格跳过 C 盘）
+
+## 插件维护同步约定
+
+- 本仓库维护技能时，以顶层 `skills/` 为单一数据源，修改后同步到 `plugin/skills/` 即可（如工作区 `.agents/plugins/media-desk` 已联接到本仓库 `plugin/`，则实时生效，无需重复拷贝到全局目录）。

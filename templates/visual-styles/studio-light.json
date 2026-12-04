@@ -1,0 +1,35 @@
+{
+  "id": "studio-light",
+  "name": "悬浮浅灰工作室风",
+  "tagline": "柔和浅灰底板 · 圆角投影悬浮卡片 · 精准蓝/金虚线聚焦框",
+  "palette": {
+    "surface": "#F4F5F7",
+    "surfaceAlt": "#E9ECF2",
+    "cardBg": "#FFFFFF",
+    "cardBorder": "rgba(15, 23, 42, 0.10)",
+    "textPrimary": "#0F172A",
+    "textSecondary": "#475569",
+    "accent": "#2563EB",
+    "accentSoft": "rgba(37, 99, 235, 0.12)",
+    "highlight": "#F59E0B",
+    "highlightBg": "rgba(253, 224, 71, 0.42)",
+    "shadow": "0 28px 68px rgba(15, 23, 42, 0.18)"
+  },
+  "motion": {
+    "anticipationFrames": 4,
+    "spring": { "damping": 13, "stiffness": 195, "mass": 0.72 },
+    "settleFrames": 6,
+    "outroFrames": 9
+  },
+  "defaultSfx": {
+    "ScreenFocusCard": "whoosh",
+    "DocHighlightCard": "marker",
+    "SplitCompareCard": "switch"
+  },
+  "negativeContract": [
+    "禁止廉价 3D 塑料高光与霓虹外发光",
+    "禁止无意义持续晃动、旋转或闪烁",
+    "禁止遮挡人物面部核心构图区（中上黄金区）",
+    "所有动效必须服务于当前台词语义"
+  ]
+}

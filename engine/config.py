@@ -35,8 +35,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "ffmpeg_exe": "",
     "ffprobe_exe": "",
     "jianying_drafts_dir": "",
+    "jianying_template_name": "",
     "allow_c_drive_drafts": False,
     "dashboard_port": 8765,
+    "default_visual_style": "studio-light",
+    "default_pacing_mode": "natural",
 }
 
 
@@ -97,10 +100,11 @@ def apply_runtime_env() -> dict[str, Any]:
 
 
 def ensure_workspace_initialized() -> Path:
-    """若工作区尚未初始化，则从 templates/ 复制干净的空模板文件。"""
+    """若工作区尚未初始化，则从 templates/ 复制干净的空模板文件与视觉预设。"""
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     (MEDIA_DIR / "drafts").mkdir(parents=True, exist_ok=True)
     (MEDIA_DIR / "styles").mkdir(parents=True, exist_ok=True)
+    (MEDIA_DIR / "visual-styles").mkdir(parents=True, exist_ok=True)
     (MEDIA_DIR / "analytics").mkdir(parents=True, exist_ok=True)
 
     template_pairs = [
@@ -113,7 +117,60 @@ def ensure_workspace_initialized() -> Path:
         if src.is_file() and not dst.is_file():
             shutil.copy2(src, dst)
 
+    vs_src_dir = TEMPLATES_DIR / "visual-styles"
+    vs_dst_dir = MEDIA_DIR / "visual-styles"
+    if vs_src_dir.is_dir():
+        for src in vs_src_dir.iterdir():
+            if src.is_file():
+                dst = vs_dst_dir / src.name
+                if not dst.is_file():
+                    shutil.copy2(src, dst)
+
     return MEDIA_DIR
+
+
+def list_visual_styles() -> list[dict[str, Any]]:
+    """列出所有可用视觉动效预设（media-desk/visual-styles 优先，templates 兜底）。"""
+    ensure_workspace_initialized()
+    styles: dict[str, dict[str, Any]] = {}
+    for directory in (TEMPLATES_DIR / "visual-styles", MEDIA_DIR / "visual-styles"):
+        if not directory.is_dir():
+            continue
+        for p in sorted(directory.glob("*.json")):
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict) and data.get("id"):
+                    styles[str(data["id"])] = data
+            except Exception:
+                continue
+    return list(styles.values())
+
+
+def load_visual_style(style_id: str | None = None) -> dict[str, Any]:
+    """按 ID 加载视觉预设，找不到时回退到 studio-light。"""
+    cfg = load_config()
+    target = (style_id or str(cfg.get("default_visual_style", "studio-light"))).strip() or "studio-light"
+    all_styles = {str(s["id"]): s for s in list_visual_styles()}
+    if target in all_styles:
+        return all_styles[target]
+    if "studio-light" in all_styles:
+        return all_styles["studio-light"]
+    return {
+        "id": target,
+        "name": target,
+        "palette": {
+            "surface": "#F4F5F7",
+            "cardBg": "#FFFFFF",
+            "textPrimary": "#0F172A",
+            "accent": "#2563EB",
+            "highlight": "#F59E0B",
+        },
+        "defaultSfx": {
+            "ScreenFocusCard": "whoosh",
+            "DocHighlightCard": "marker",
+            "SplitCompareCard": "switch",
+        },
+    }
 
 
 def resolve_executable(name: str, config_key: str) -> Optional[Path]:
@@ -137,6 +194,21 @@ def resolve_executable(name: str, config_key: str) -> Optional[Path]:
                 base = os.environ.get(env_var, "")
                 if base:
                     extra_candidates.append(Path(base) / "nodejs" / "node.exe")
+            # 浅层探测其他盘的常见 Node 目录（无个人机器硬编码）
+            for drive_letter in ("D", "E", "F"):
+                drive_root = Path(f"{drive_letter}:/")
+                if not drive_root.exists():
+                    continue
+                for folder in ("nodejs", "node"):
+                    extra_candidates.append(drive_root / folder / "node.exe")
+                try:
+                    for child in drive_root.iterdir():
+                        if not child.is_dir() or child.name.startswith(("$", ".")):
+                            continue
+                        for folder in ("nodejs", "node"):
+                            extra_candidates.append(child / folder / "node.exe")
+                except OSError:
+                    continue
         else:
             extra_candidates.extend(
                 [
@@ -249,6 +321,86 @@ def find_jianying_executable() -> Optional[Path]:
             return mac_app
 
     return None
+
+
+def detect_jianying_version() -> dict[str, Any]:
+    """探测本机剪映专业版版本号并评估 pyJianYingDraft 兼容性。
+
+    返回字段：
+      - installed: bool
+      - version: str (如 "5.9.0" / "11.9.2" / "")
+      - major_minor: tuple[int, int] | None
+      - full_compatible: bool (<= 5.9 为 True；>= 6.0 草稿加密仅支持基础/受限模式)
+      - exe_path: str
+    """
+    import re
+
+    exe = find_jianying_executable()
+    version_str = ""
+
+    if IS_WINDOWS:
+        # 1. 注册表检查
+        try:
+            import winreg  # type: ignore
+
+            for reg_path in (
+                r"Software\ByteDance\JianyingPro",
+                r"Software\Microsoft\Windows\CurrentVersion\Uninstall\JianyingPro",
+            ):
+                try:
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, reg_path) as key:
+                        for val_name in ("DisplayVersion", "version", "Version", "appVersion"):
+                            try:
+                                v, _ = winreg.QueryValueEx(key, val_name)
+                                if v and re.search(r"\d+\.\d+", str(v)):
+                                    version_str = str(v).strip()
+                                    break
+                            except OSError:
+                                continue
+                    if version_str:
+                        break
+                except OSError:
+                    continue
+        except Exception:
+            pass
+
+        # 2. Apps 目录子版本号文件夹检查（如 %LOCALAPPDATA%\JianyingPro\Apps\5.9.0.11632）
+        if not version_str:
+            candidates: list[Path] = []
+            if exe:
+                candidates.append(exe.parent)
+            local_app = os.environ.get("LOCALAPPDATA", "")
+            if local_app:
+                candidates.append(Path(local_app) / "JianyingPro" / "Apps")
+            for base in candidates:
+                if not base.is_dir():
+                    continue
+                ver_dirs: list[tuple[tuple[int, ...], str]] = []
+                try:
+                    for child in base.iterdir():
+                        if child.is_dir() and re.match(r"^\d+\.\d+(\.\d+)*$", child.name):
+                            parts = tuple(int(x) for x in child.name.split("."))
+                            ver_dirs.append((parts, child.name))
+                except OSError:
+                    continue
+                if ver_dirs:
+                    ver_dirs.sort(reverse=True)
+                    version_str = ver_dirs[0][1]
+                    break
+
+    major_minor: Optional[tuple[int, int]] = None
+    m = re.match(r"^(\d+)\.(\d+)", version_str)
+    if m:
+        major_minor = (int(m.group(1)), int(m.group(2)))
+
+    full_compat = bool(major_minor is not None and major_minor <= (5, 9))
+    return {
+        "installed": bool(exe or version_str),
+        "version": version_str,
+        "major_minor": list(major_minor) if major_minor else None,
+        "full_compatible": full_compat,
+        "exe_path": str(exe) if exe else "",
+    }
 
 
 def list_draft_folders() -> list[Path]:

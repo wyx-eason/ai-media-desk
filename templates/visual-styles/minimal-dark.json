@@ -1,0 +1,35 @@
+{
+  "id": "minimal-dark",
+  "name": "极简暗黑科技风",
+  "tagline": "深曜石点阵底板 · 细描边高对比圆角卡 · 琥珀金与荧光青强调",
+  "palette": {
+    "surface": "#0B0F17",
+    "surfaceAlt": "#111827",
+    "cardBg": "#161E2E",
+    "cardBorder": "rgba(148, 163, 184, 0.22)",
+    "textPrimary": "#F8FAFC",
+    "textSecondary": "#94A3B8",
+    "accent": "#38BDF8",
+    "accentSoft": "rgba(56, 189, 248, 0.16)",
+    "highlight": "#FACC15",
+    "highlightBg": "rgba(250, 204, 21, 0.24)",
+    "shadow": "0 30px 72px rgba(0, 0, 0, 0.55)"
+  },
+  "motion": {
+    "anticipationFrames": 4,
+    "spring": { "damping": 12, "stiffness": 210, "mass": 0.68 },
+    "settleFrames": 6,
+    "outroFrames": 9
+  },
+  "defaultSfx": {
+    "ScreenFocusCard": "whoosh",
+    "DocHighlightCard": "tick",
+    "SplitCompareCard": "switch"
+  },
+  "negativeContract": [
+    "禁止廉价 3D 塑料高光与赛博朋克杂乱涂鸦",
+    "禁止无意义持续晃动、旋转或高频闪屏",
+    "禁止遮挡人物面部核心构图区",
+    "动效必须严格遵循预备→回弹→停稳物理曲线"
+  ]
+}
