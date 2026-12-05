@@ -508,12 +508,21 @@ def generate_jianying_draft(
 
     folder = draft_mod.DraftFolder(str(primary_root.resolve()))
     used_template = ""
+    template_skipped_reason = ""
     if resolved_template and folder.has_draft(resolved_template):
-        try:
-            script = folder.duplicate_as_template(resolved_template, slug, allow_replace=True)
-            used_template = resolved_template
-        except Exception:
+        tpl_dir = primary_root / resolved_template
+        if config.is_jianying_draft_encrypted(tpl_dir):
+            template_skipped_reason = (
+                f"模板草稿 {resolved_template} 已被新版剪映加密，已自动改用空白明文草稿导出"
+            )
             script = folder.create_draft(slug, width, height, fps=fps, allow_replace=True)
+        else:
+            try:
+                script = folder.duplicate_as_template(resolved_template, slug, allow_replace=True)
+                used_template = resolved_template
+            except Exception:
+                template_skipped_reason = f"模板草稿 {resolved_template} 读取失败，已自动回退为空白明文草稿"
+                script = folder.create_draft(slug, width, height, fps=fps, allow_replace=True)
     else:
         script = folder.create_draft(slug, width, height, fps=fps, allow_replace=True)
 
@@ -544,6 +553,7 @@ def generate_jianying_draft(
         "mode": stats["mode"],
         "visual_style": stats["visual_style"],
         "template_used": used_template,
+        "template_skipped_reason": template_skipped_reason,
         "main_video": stats["main_video"],
         "has_raw_video": stats["has_raw_video"],
         "cuts_count": stats["cuts_count"],

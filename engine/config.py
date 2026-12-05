@@ -323,14 +323,28 @@ def find_jianying_executable() -> Optional[Path]:
     return None
 
 
+def is_jianying_draft_encrypted(draft_dir: Path) -> bool:
+    """检测剪映草稿的 draft_content.json 是否已被 6.x+/11.x 客户端加密。"""
+    content_file = Path(draft_dir) / "draft_content.json"
+    if not content_file.is_file():
+        return False
+    try:
+        head = content_file.read_bytes()[:64].lstrip()
+        return bool(head) and not head.startswith(b"{")
+    except OSError:
+        return False
+
+
 def detect_jianying_version() -> dict[str, Any]:
     """探测本机剪映专业版版本号并评估 pyJianYingDraft 兼容性。
 
     返回字段：
       - installed: bool
-      - version: str (如 "5.9.0" / "11.9.2" / "")
+      - version: str (如 "5.9.0" / "11.9.1.14912" / "")
       - major_minor: tuple[int, int] | None
-      - full_compatible: bool (<= 5.9 为 True；>= 6.0 草稿加密仅支持基础/受限模式)
+      - full_compatible: bool (<= 5.9 明文双向读写为 True；>= 6.0 客户端保存后会加密)
+      - import_compatible: bool (已安装客户端即可导入明文新建草稿)
+      - draft_encrypted: bool (>= 6.0 为 True)
       - exe_path: str
     """
     import re
@@ -394,11 +408,15 @@ def detect_jianying_version() -> dict[str, Any]:
         major_minor = (int(m.group(1)), int(m.group(2)))
 
     full_compat = bool(major_minor is not None and major_minor <= (5, 9))
+    draft_encrypted = bool(major_minor is not None and major_minor >= (6, 0))
+    installed = bool(exe or version_str)
     return {
-        "installed": bool(exe or version_str),
+        "installed": installed,
         "version": version_str,
         "major_minor": list(major_minor) if major_minor else None,
         "full_compatible": full_compat,
+        "import_compatible": installed,
+        "draft_encrypted": draft_encrypted,
         "exe_path": str(exe) if exe else "",
     }
 

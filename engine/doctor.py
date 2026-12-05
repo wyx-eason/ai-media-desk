@@ -162,12 +162,17 @@ def run_diagnostics() -> dict[str, Any]:
         jy_detail = f"完整模式就绪 · 剪映 v{jy_ver_str} (<=5.9 明文草稿完全兼容) · 非 C 盘草稿：{jy_dir}"
         jy_fix = ""
     elif pyjy_ok and jy_ver_str and not jy_full:
-        jy_status = "warn"
-        jy_detail = (
-            f"检测到剪映 v{jy_ver_str} (>=6.0 草稿加密，模板模式/自动导出受限)"
-            + (f" · 非 C 盘草稿：{jy_dir}" if jy_dir else " · 未探测到非 C 盘草稿目录")
-        )
-        jy_fix = "推荐降级并锁定剪映专业版 5.9.x 解锁完整无损多轨与个人模板模式；或直接使用 FFmpeg/Remotion 直出"
+        if jy_dir:
+            jy_status = "ok"
+            jy_detail = (
+                f"单向导出就绪 · 剪映 v{jy_ver_str} (支持明文新建草稿导入；已在剪映保存的加密草稿/模板不可二次读取)"
+                f" · 非 C 盘草稿：{jy_dir}"
+            )
+            jy_fix = ""
+        else:
+            jy_status = "warn"
+            jy_detail = f"检测到剪映 v{jy_ver_str} (支持明文新建草稿导入) · 未探测到非 C 盘草稿目录"
+            jy_fix = "请在剪映设置中将草稿目录改到 D 盘或 E 盘（如 D:\\JianyingPro Drafts）"
     elif pyjy_ok:
         jy_status = "warn"
         jy_detail = (
@@ -242,10 +247,12 @@ def main() -> None:
             print(f"       建议：{item['fix']}")
     print("\n能力就绪度总结：")
     tiers = report["tiers"]
+    jy_ver_str = (report.get("jianying_version") or {}).get("version", "")
+    jy_dir = report.get("jianying_drafts_dir", "")
     print("  - L0 轻量创作（灵感 / 脚本 / 分镜 / 复盘）：✅ 开箱即用")
     print(f"  - L1 词级非破坏性粗剪 + 分镜门控板：{'✅ 已就绪' if tiers['voice_jumpcut'] else '⚠️ 待补齐 FFmpeg / faster-whisper'}")
     print(
-        f"  - L2 剪映无损多轨草稿：{'✅ 剪映 5.9 完整模式' if tiers['jianying_v59_full'] else ('⚠️ 依赖已装（剪映非 5.9 或未设非 C 盘目录）' if tiers['jianying_export'] else 'ℹ️ 可选未启用')}"
+        f"  - L2 剪映无损多轨草稿：{'✅ 剪映 5.9 双向明文模式' if tiers['jianying_v59_full'] else (f'✅ 剪映 v{jy_ver_str} 单向导出模式（源头在 timeline/Remotion）' if (tiers['jianying_export'] and jy_dir) else ('⚠️ 依赖已装（未设非 C 盘目录）' if tiers['jianying_export'] else 'ℹ️ 可选未启用'))}"
     )
     print(f"  - L3 Remotion 弹簧透明贴片：{'✅ 已就绪' if tiers['dynamic_render'] else '⚠️ 未装 Remotion（自动走 FFmpeg 透明贴片兜底）'}")
     print("=" * 64)
