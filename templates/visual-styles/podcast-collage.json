@@ -1,0 +1,26 @@
+{
+  "id": "podcast-collage",
+  "name": "十字路口 · 播客拼贴风",
+  "version": "3.0",
+  "description": "真人实拍与深森绿全屏信息图交替切换；讲核心概念时人像缩至右上角圆角小窗，主舞台展示双标签胶囊、阶梯版本演进与景深拼贴插画；适合观点输出与播客切片。",
+  "default_canvas": { "width": 1920, "height": 1080, "fps": 30 },
+  "supports_vertical_wrap": true,
+  "allowed_bg": ["forest", "dark"],
+  "forbidden_bg": ["paper"],
+  "allowed_scene_modes": ["talking_full", "infographic_corner_pip"],
+  "forbidden_scene_modes": ["circle_pip_stage"],
+  "allowed_props": ["infographic_collage", "hero_card"],
+  "pip": {
+    "shape": "rounded-rect",
+    "position": "top-right",
+    "size": 230
+  },
+  "caption_style": "restrained-pill",
+  "beat_cadence_sec": [2.0, 3.5],
+  "palette": {
+    "forest_bg": "#0C2117",
+    "dark_bg": "#0B0D0C",
+    "accent_mint": "#76F0A8",
+    "text_primary": "#F4F7F5"
+  }
+}

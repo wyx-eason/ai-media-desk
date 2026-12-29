@@ -7,6 +7,12 @@ import {ScreenFocusCard, type ScreenFocusCardProps} from './overlays/ScreenFocus
 import {DocHighlightCard, type DocHighlightCardProps} from './overlays/DocHighlightCard';
 import {SplitCompareCard, type SplitCompareCardProps} from './overlays/SplitCompareCard';
 import {CustomVibeScene, type CustomVibeSceneProps} from './overlays/CustomVibeScene';
+import {
+  EditorialStage16x9,
+  EditorialVerticalWrap9x16,
+  type EditorialStageProps,
+  type EditorialVerticalWrapProps,
+} from './EditorialStage16x9';
 import defaultProps from './defaultProps.json';
 import demoDefaultProps from './demoDefaultProps.json';
 import type {CoverStillProps, TalkingHeadProps} from './types';
@@ -174,6 +180,70 @@ export const RemotionRoot: React.FC = () => {
           const p = incoming as unknown as CustomVibeSceneProps;
           return {
             durationInFrames: Math.max(30, Number(p.durationInFrames) || 120),
+            fps: Number(p.fps) || 30,
+          };
+        }}
+      />
+      {/* Media Desk V3 16:9 横屏视觉舞台（硅基老友风 + 十字路口拼贴风）与 9:16 竖屏黑底套壳 */}
+      <Composition
+        id="EditorialStage16x9"
+        component={EditorialStage16x9 as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={420}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={
+          {
+            fps: 30,
+            durationInFrames: 420,
+            beats: [
+              {start: 0.0, end: 2.0, bg: 'dark', scene_mode: 'circle_pip_stage', prop: 'hero_card', headline: 'H100', subhead: 'NVIDIA · 算力与模型生态', tag: '¥200,000+', caption: '我差点没发现，换个思路省下这么多'},
+              {start: 2.0, end: 4.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'calendar_flip', label: '前几天', sub: '换了订阅套餐', caption: '前几天，我把 GPT Pro 20X 退了'},
+              {start: 4.0, end: 6.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'stamp_card', card_title: 'GPT Pro', tier: '20X', stamp: '× 已退订', caption: '直接把原来的 20X 套餐退订了'},
+              {start: 6.0, end: 8.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'arrow_compare', old_title: 'GPT Pro', old_stamp: '× 已退订', new_title: 'Gemini Ultra', new_sub: '20X 额度 · Flow / Veo / Agent 全打通', new_highlight: '升级方案已激活', badge: 'Ultra 20X', caption: '换成了 Gemini Ultra 20X 套餐'},
+              {start: 8.0, end: 10.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'thought_bubble', caption: '本来以为，只是换个大模型'},
+              {start: 10.0, end: 12.0, bg: 'forest', scene_mode: 'infographic_corner_pip', prop: 'infographic_collage', pills: ['故事', '低门槛'], step_from: 'Seedance 2.0', step_to: 'Seedance 2.5', collage_label: '多轨动效工作流', caption: '其实它是一整套视频与 Agent 生态'},
+              {start: 12.0, end: 14.0, bg: 'dark', scene_mode: 'spotlight_doc', prop: 'spotlight_doc', doc_url: 'one.google.com/ai-ultra', doc_heading: 'Google AI Ultra · 隐藏权益清单', caption: '仔细一研究才发现，它根本不只是模型'},
+            ],
+          } satisfies EditorialStageProps as unknown as Record<string, unknown>
+        }
+        calculateMetadata={({props: incoming}) => {
+          const p = incoming as unknown as EditorialStageProps;
+          return {
+            durationInFrames: Math.max(30, Number(p.durationInFrames) || 420),
+            fps: Number(p.fps) || 30,
+          };
+        }}
+      />
+      <Composition
+        id="EditorialVerticalWrap9x16"
+        component={EditorialVerticalWrap9x16 as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={420}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={
+          {
+            fps: 30,
+            durationInFrames: 420,
+            titleLine1: '退掉 GPT Pro 20X 后',
+            titleLine2: '我发现了更狠的 AI 玩法',
+            footerTag: 'Media Desk V3 · Remotion 横屏动效实测',
+            beats: [
+              {start: 0.0, end: 2.0, bg: 'dark', scene_mode: 'circle_pip_stage', prop: 'hero_card', headline: 'H100', subhead: 'NVIDIA · 算力与模型生态', tag: '¥200,000+', caption: '我差点没发现，换个思路省下这么多'},
+              {start: 2.0, end: 4.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'calendar_flip', label: '前几天', sub: '换了订阅套餐', caption: '前几天，我把 GPT Pro 20X 退了'},
+              {start: 4.0, end: 6.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'stamp_card', card_title: 'GPT Pro', tier: '20X', stamp: '× 已退订', caption: '直接把原来的 20X 套餐退订了'},
+              {start: 6.0, end: 8.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'arrow_compare', old_title: 'GPT Pro', old_stamp: '× 已退订', new_title: 'Gemini Ultra', new_sub: '20X 额度 · Flow / Veo / Agent 全打通', new_highlight: '升级方案已激活', badge: 'Ultra 20X', caption: '换成了 Gemini Ultra 20X 套餐'},
+              {start: 8.0, end: 10.0, bg: 'paper', scene_mode: 'circle_pip_stage', prop: 'thought_bubble', caption: '本来以为，只是换个大模型'},
+              {start: 10.0, end: 12.0, bg: 'forest', scene_mode: 'infographic_corner_pip', prop: 'infographic_collage', pills: ['故事', '低门槛'], step_from: 'Seedance 2.0', step_to: 'Seedance 2.5', collage_label: '多轨动效工作流', caption: '其实它是一整套视频与 Agent 生态'},
+              {start: 12.0, end: 14.0, bg: 'dark', scene_mode: 'spotlight_doc', prop: 'spotlight_doc', doc_url: 'one.google.com/ai-ultra', doc_heading: 'Google AI Ultra · 隐藏权益清单', caption: '仔细一研究才发现，它根本不只是模型'},
+            ],
+          } satisfies EditorialVerticalWrapProps as unknown as Record<string, unknown>
+        }
+        calculateMetadata={({props: incoming}) => {
+          const p = incoming as unknown as EditorialVerticalWrapProps;
+          return {
+            durationInFrames: Math.max(30, Number(p.durationInFrames) || 420),
             fps: Number(p.fps) || 30,
           };
         }}

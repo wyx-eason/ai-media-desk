@@ -29,6 +29,9 @@ remotion-studio/out/
 *.wav
 *.mp3
 
+# Local eval harness & secrets
+evals/
+
 # OS files
 .DS_Store
 Thumbs.db

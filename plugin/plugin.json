@@ -1,7 +1,7 @@
 {
   "name": "media-desk",
-  "displayName": "自媒体工作台 (Media Desk)",
-  "version": "1.0.0",
+  "displayName": "自媒体工作台 (Media Desk V3)",
+  "version": "3.0.0",
   "description": "跨 Agent 通用的开源自媒体创作工作台：一句话记灵感、沉淀个人写作人设、一键生成口播脚本/分镜与封面配图、排期与数据复盘，并支持本地 AI 导演自动切气口与动效成片直出。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

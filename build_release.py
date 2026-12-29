@@ -115,9 +115,32 @@ def build_antigravity_plugin_zip() -> Path:
     return out_zip
 
 
+def sync_to_global_plugin() -> Path:
+    """将 plugin/ 同步安装到 Antigravity 全局插件目录 ~/.gemini/config/plugins/media-desk/。"""
+    plugin_skills = PLUGIN_DIR / "skills"
+    if plugin_skills.exists():
+        shutil.rmtree(plugin_skills)
+    shutil.copytree(SKILLS_DIR, plugin_skills, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+    global_dst = Path.home() / ".gemini" / "config" / "plugins" / "media-desk"
+    if global_dst.exists():
+        shutil.rmtree(global_dst)
+    shutil.copytree(PLUGIN_DIR, global_dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    print(f"[OK] 已同步到全局 Antigravity 插件目录：{global_dst}")
+    return global_dst
+
+
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Media Desk 发行包打包与全局插件同步脚本")
+    parser.add_argument("--sync-global", action="store_true", help="同步到 ~/.gemini/config/plugins/media-desk/")
+    args = parser.parse_args()
+
     build_single_skill_zip()
     build_antigravity_plugin_zip()
+    if args.sync_global:
+        sync_to_global_plugin()
 
 
 if __name__ == "__main__":

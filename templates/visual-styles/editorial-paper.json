@@ -1,0 +1,27 @@
+{
+  "id": "editorial-paper",
+  "name": "硅基老友 · 纸墨编辑风",
+  "version": "3.0",
+  "description": "暖米羊皮纸与深炭暗金双色温体系；全程左侧圆形 PiP 真人头像，仅在暗底聚光文档划重点时人像退场；适合单人口播干货与 AI 工具深度实测。",
+  "default_canvas": { "width": 1920, "height": 1080, "fps": 30 },
+  "supports_vertical_wrap": true,
+  "allowed_bg": ["paper", "dark"],
+  "forbidden_bg": ["forest"],
+  "allowed_scene_modes": ["circle_pip_stage", "spotlight_doc"],
+  "forbidden_scene_modes": ["infographic_corner_pip"],
+  "allowed_props": ["hero_card", "calendar_flip", "stamp_card", "arrow_compare", "thought_bubble", "spotlight_doc"],
+  "pip": {
+    "shape": "circle",
+    "position": "left",
+    "diameter": 340
+  },
+  "caption_style": "restrained-pill",
+  "beat_cadence_sec": [1.5, 2.5],
+  "palette": {
+    "paper_bg": "#F4EFE1",
+    "dark_bg": "#141311",
+    "accent_gold": "#D8B472",
+    "accent_red": "#CC302A",
+    "highlight_yellow": "#FFE05C"
+  }
+}
