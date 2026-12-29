@@ -479,7 +479,11 @@ def draw_editorial_caption(canvas: Image.Image, text: str, dark_bg: bool) -> Non
 # Main 16:9 Render Pipeline
 # ---------------------------------------------------------------------------
 
-def render_editorial_16x9(spec: dict[str, Any], out_mp4: Path) -> Path:
+def render_editorial_16x9(
+    spec: dict[str, Any],
+    out_mp4: Path,
+    audio_path: Optional[Path] = None,
+) -> Path:
     w = int(spec.get("width", 1920))
     h = int(spec.get("height", 1080))
     fps = int(spec.get("fps", 30))
@@ -492,11 +496,16 @@ def render_editorial_16x9(spec: dict[str, Any], out_mp4: Path) -> Path:
     circle_mask = make_circle_mask(340)
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    has_audio = audio_path is not None and audio_path.is_file()
     ff_cmd = [
         "ffmpeg", "-y",
         "-f", "rawvideo", "-vcodec", "rawvideo",
         "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps),
         "-i", "-",
+    ]
+    if has_audio:
+        ff_cmd += ["-i", str(audio_path), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    ff_cmd += [
         "-c:v", "libx264", "-preset", "fast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         str(out_mp4),
@@ -654,7 +663,13 @@ def main() -> None:
 
     if args.wrap_vertical:
         out_9x16 = out_dir / f"{args.name}_9x16_wrap.mp4"
-        wrap_vertical_9x16(out_16x9, out_9x16)
+        wrap_vertical_9x16(
+            out_16x9,
+            out_9x16,
+            title_line1=str(spec.get("titleLine1", "退掉 GPT Pro 20X 后")),
+            title_line2=str(spec.get("titleLine2", "我发现了更狠的 AI 玩法")),
+            footer_tag=str(spec.get("footerTag", "Media Desk V3 · 横屏动效实测")),
+        )
         print(f"[OK] 9:16 Vertical Wrap MP4: {out_9x16}")
 
 
