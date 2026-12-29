@@ -18,7 +18,19 @@ from pathlib import Path
 from typing import Any, Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-MEDIA_DIR = PROJECT_ROOT / "media-desk"
+
+
+def _resolve_media_dir() -> Path:
+    ws = os.environ.get("MEDIA_DESK_WORKSPACE", "").strip()
+    if ws:
+        p = Path(ws).expanduser().resolve()
+        if p.name == "media-desk" or (p / "ideas.md").exists():
+            return p
+        return p / "media-desk"
+    return PROJECT_ROOT / "media-desk"
+
+
+MEDIA_DIR = _resolve_media_dir()
 TEMPLATES_DIR = PROJECT_ROOT / "templates"
 UI_DIR = PROJECT_ROOT / "ui"
 REMOTION_DIR = PROJECT_ROOT / "remotion-studio"
